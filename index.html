@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Love Story - For Han Ni Su</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@300;600;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffe4e6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .story-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom right, #ffdde1, #ffccbc);
+            overflow: hidden;
+        }
+
+        .character,
+        .story-element {
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            will-change: opacity, transform;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .character-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 1rem 1rem 0 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.5s ease;
+        }
+
+        .character:hover .character-image {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animated.fade-in { animation: fadeIn 1s forwards; }
+        .animated.slide-in-left { animation: slideInLeft 1s forwards; }
+        .animated.slide-in-right { animation: slideInRight 1s forwards; }
+        .animated.heart-pulse-active { animation: heartPulse 1.5s ease-in-out infinite; opacity: 1; }
+        .animated.float { animation: float 3s ease-in-out infinite; }
+
+        .visible { opacity: 1; transform: translateY(0) !important; }
+
+        #boy-character {
+            left: 10%;
+            bottom: 5%;
+            width: 200px;
+            height: 350px;
+            border-radius: 1rem 1rem 0 0;
+            transform: translateX(-100px);
+            overflow: hidden;
+        }
+        #girl-character {
+            right: 10%;
+            bottom: 5%;
+            width: 200px;
+            height: 350px;
+            border-radius: 1rem 1rem 0 0;
+            transform: translateX(100px);
+            overflow: hidden;
+        }
+        #heart-icon {
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            width: 80px;
+            height: 80px;
+            font-size: 4rem;
+        }
+
+        #boy-speech-bubble {
+            position: absolute;
+            left: 20%;
+            top: 10%;
+            width: 220px;
+            padding: 1rem;
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            z-index: 15;
+            opacity: 0;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+        }
+        #boy-speech-bubble:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border: 15px solid transparent;
+            border-top-color: #ffffff;
+            border-bottom: 0;
+            bottom: -15px;
+            left: 40px;
+            transform: rotate(-45deg);
+        }
+        #speech-text {
+            display: block;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            color: #4a044e;
+            width: 100%;
+            text-align: center;
+        }
+
+        .story-text-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-width: 80%;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e83e8c;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out, visibility 0s linear 0.8s;
+            z-index: 50;
+        }
+        .story-text-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+            transition-delay: 0s;
+        }
+        .story-text-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, -50%) scale(0.9);
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out, visibility 0s linear 0.8s;
+        }
+
+        #final-message {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: #d11242;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            line-height: 1.2;
+        }
+        #final-message span {
+            display: block;
+            font-size: 5rem;
+            color: #d82e87;
+            margin-top: 0.5rem;
+        }
+        #final-message small {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.5rem;
+            color: #e83e8c;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        #next-button {
+            position: absolute;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ec4899;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 9999px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+            transition: all 0.3s ease;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            border: none;
+            outline: none;
+        }
+        #next-button.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(-50%) translateY(-5px);
+        }
+        #next-button:hover {
+            background-color: #db2777;
+            transform: translateX(-50%) translateY(-8px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+        }
+
+        /* Extra Small Devices (phones, 320px and up) */
+        @media (min-width: 320px) and (max-width: 480px) {
+            #boy-character { 
+                left: 2%; 
+                width: 120px; 
+                height: 200px; 
+                bottom: 3%;
+            }
+            #girl-character { 
+                right: 2%; 
+                width: 120px; 
+                height: 200px; 
+                bottom: 3%;
+            }
+            #boy-speech-bubble { 
+                left: 2%; 
+                top: 2%; 
+                width: 150px; 
+                padding: 0.7rem;
+            }
+            #boy-speech-bubble:after { 
+                left: 10px; 
+                border-width: 10px;
+                bottom: -10px;
+            }
+            #speech-text { 
+                font-size: 1rem; 
+            }
+            .story-text-overlay {
+                padding: 0.8rem 1.2rem;
+                font-size: 1rem;
+                max-width: 90%;
+            }
+            #final-message { 
+                font-size: 1.5rem; 
+            }
+            #final-message span { 
+                font-size: 2.5rem; 
+            }
+            #final-message small { 
+                font-size: 0.9rem; 
+            }
+            #next-button { 
+                font-size: 0.9rem; 
+                padding: 0.6rem 1.2rem; 
+                bottom: 3%;
+            }
+            #heart-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 3rem;
+            }
+        }
+
+        /* Small Devices (portrait tablets and large phones, 481px to 768px) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            #boy-character { 
+                left: 5%; 
+                width: 150px; 
+                height: 250px; 
+            }
+            #girl-character { 
+                right: 5%; 
+                width: 150px; 
+                height: 250px; 
+            }
+            #boy-speech-bubble { 
+                left: 5%; 
+                top: 5%; 
+                width: 180px; 
+            }
+            #boy-speech-bubble:after { 
+                left: 15px; 
+            }
+            #speech-text { 
+                font-size: 1.2rem; 
+            }
+            .story-text-overlay {
+                padding: 1rem 1.5rem;
+                font-size: 1.2rem;
+            }
+            #final-message { 
+                font-size: 2rem; 
+            }
+            #final-message span { 
+                font-size: 3.5rem; 
+            }
+            #final-message small { 
+                font-size: 1rem; 
+            }
+            #next-button { 
+                font-size: 1rem; 
+                padding: 0.7rem 1.5rem; 
+            }
+        }
+
+        /* Medium Devices (landscape tablets, 769px to 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            #boy-character { 
+                left: 8%; 
+                width: 180px; 
+                height: 300px; 
+            }
+            #girl-character { 
+                right: 8%; 
+                width: 180px; 
+                height: 300px; 
+            }
+            #boy-speech-bubble { 
+                left: 15%; 
+                top: 8%; 
+                width: 200px; 
+            }
+        }
+
+        /* Large Devices (laptops/desktops, 1025px and up) */
+        @media (min-width: 1025px) {
+            /* Default styles already defined */
+        }
+
+        /* Extra Large Devices (large desktops, 1200px and up) */
+        @media (min-width: 1200px) {
+            #boy-character { 
+                width: 220px; 
+                height: 380px; 
+            }
+            #girl-character { 
+                width: 220px; 
+                height: 380px; 
+            }
+        }
+
+        /* Orientation-specific adjustments */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #boy-character, #girl-character {
+                height: 180px;
+            }
+            .story-text-overlay {
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+            }
+            #final-message { 
+                font-size: 1.5rem; 
+            }
+            #final-message span { 
+                font-size: 2rem; 
+            }
+            #final-message small { 
+                font-size: 0.8rem; 
+            }
+            #next-button {
+                bottom: 2%;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* High DPI screens */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .character-image {
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            .character,
+            .story-element,
+            .story-text-overlay,
+            #next-button {
+                transition: none;
+            }
+            
+            .animated {
+                animation: none;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="story-container">
+        <div id="boy-character" class="character">
+            <img src="b1.png" 
+                 alt="Boy" class="character-image">
+        </div>
+        <div id="girl-character" class="character">
+            <img src="g.png" 
+                 alt="Girl" class="character-image">
+        </div>
+        <div id="heart-icon" class="story-element">❤️</div>
+
+        <div id="boy-speech-bubble" class="story-element">
+            <span id="speech-text" class="text-center w-full">Happy Birthday!</span>
+        </div>
+
+        <div id="story-text" class="story-text-overlay"></div>
+
+        <button id="next-button" onclick="nextScene()">Continue</button>
+    </div>
+
+    <script>
+        const boy = document.getElementById('boy-character');
+        const girl = document.getElementById('girl-character');
+        const heart = document.getElementById('heart-icon');
+        const speechBubble = document.getElementById('boy-speech-bubble');
+        const speechText = document.getElementById('speech-text');
+        const storyTextOverlay = document.getElementById('story-text');
+        const nextButton = document.getElementById('next-button');
+
+        const FADE_DURATION = 800;
+        let currentScene = 0;
+
+        // Adjust positioning for mobile devices
+        function adjustForMobile() {
+            const isMobile = window.innerWidth <= 768;
+            const isSmallMobile = window.innerWidth <= 480;
+            
+            if (isSmallMobile) {
+                // Adjust heart position for very small screens
+                heart.style.left = '60%';
+                heart.style.top = '40%';
+            } else if (isMobile) {
+                // Adjust heart position for mobile
+                heart.style.left = '65%';
+                heart.style.top = '45%';
+            }
+        }
+
+        function animateElement(element, animationClass, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    element.classList.add('animated', animationClass);
+                    element.style.opacity = '1';
+                    resolve();
+                }, delay);
+            });
+        }
+
+        function hideElement(element, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    element.style.opacity = '0';
+                    setTimeout(resolve, FADE_DURATION);
+                }, delay);
+            });
+        }
+
+        function showStoryText(text, delay = 0, displayDuration = 3000) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    storyTextOverlay.innerHTML = text;
+                    storyTextOverlay.classList.add('active');
+                    
+                    setTimeout(() => {
+                        storyTextOverlay.classList.remove('active');
+                        setTimeout(resolve, 800);
+                    }, displayDuration);
+                }, delay);
+            });
+        }
+
+        function showButton() {
+            nextButton.classList.add('active');
+        }
+
+        function hideButton() {
+            nextButton.classList.remove('active');
+        }
+
+        async function nextScene() {
+            hideButton();
+            currentScene++;
+
+            // Adjust positions for current screen size
+            adjustForMobile();
+
+            switch (currentScene) {
+                case 1:
+                    await animateElement(boy, 'slide-in-left');
+                    await showStoryText("Across the miles, I send my daily heartbeats, Han Ni Su. I wish you could hear them...", 500, 4000);
+                    showButton();
+                    break;
+
+                case 2:
+                    await animateElement(girl, 'slide-in-right');
+                    await showStoryText("You're always here, listening from afar. That's enough for now.", 500, 4000);
+                    showButton();
+                    break;
+
+                case 3:
+                    await showStoryText("I have to say it, just once more, into the space between us.", 0, 3000);
+                    speechText.textContent = "Happy Birthday!";
+                    await animateElement(speechBubble, 'fade-in', 500);
+                    await animateElement(heart, 'heart-pulse-active');
+                    
+                    // Adjust heart position based on screen size
+                    const isMobile = window.innerWidth <= 768;
+                    heart.style.left = isMobile ? '65%' : '65%';
+                    heart.style.top = isMobile ? '45%' : '45%';
+                    
+                    await showStoryText("I said the words... I see your heart's silent reply, and I know I'll wait for the perfect time.", 2000, 4500);
+                    showButton();
+                    break;
+
+                case 4:
+                    await hideElement(speechBubble);
+                    heart.style.width = window.innerWidth <= 480 ? '80px' : '100px';
+                    
+                    // Adjust heart position based on screen size
+                    const isSmallScreen = window.innerWidth <= 480;
+                    heart.style.left = isSmallScreen ? '70%' : '70%';
+                    
+                    await animateElement(heart, 'heart-pulse-active');
+                    
+                    // Adjust character movement based on screen size
+                    const moveDistance = window.innerWidth <= 480 ? '30px' : '50px';
+                    boy.style.transform = `translateX(${moveDistance})`;
+                    girl.style.transform = `translateX(-${moveDistance})`;
+                    
+                    await showStoryText("Today is your 21st birthday. And today, I promise to keep loving you, patiently, until the day you say 'I do' to my heart.", 500, 5000);
+                    showButton();
+                    break;
+
+                case 5:
+                    await hideElement(boy);
+                    await hideElement(girl);
+                    heart.style.left = '50%';
+                    heart.style.top = '40%';
+                    heart.style.width = window.innerWidth <= 480 ? '120px' : '180px';
+                    await animateElement(heart, 'heart-pulse-active');
+                    storyTextOverlay.innerHTML = `
+                        <div id="final-message">
+                            Happy Birthday
+                            <span>Han Ni Su</span>
+                            <small>I'll always be here for you ❤️</small>
+                        </div>
+                    `;
+                    storyTextOverlay.classList.add('active');
+                    break;
+            }
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', adjustForMobile);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            adjustForMobile();
+            nextScene();
+        });
+    </script>
+</body>
+</html>
